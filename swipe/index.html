@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Калина, прототип</title>
+<meta name="claude:search" content="Clickable prototype of a dating mini app for Telegram, for Ukrainians living in Poland. A visitor fills in a short profile, swipes drawn sample profiles, filters by city and age, sees a daily swipe limit with a countdown, invites a friend for bonus swipes and gets a match screen. Berry red, leaf green and yellow, phone sized. Similar to a card swiping dating app.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="fonts.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--red:#d7263d;--green:#1f7a4d;--sun:#ffc83d;--bg:#fff;--ink:#231417;--soft:#76616a;--line:#eadfe2;--up:#f7eff1;color-scheme:light}
+:root.dk{--bg:#1c1114;--ink:#fff4f2;--soft:#c3a9af;--line:#43292f;--up:#2b1a1e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 'Onest Variable',system-ui,sans-serif}
+#app{position:relative;max-width:480px;height:var(--tg-viewport-stable-height,100%);margin:auto;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:'Unbounded Variable','Onest Variable',sans-serif;letter-spacing:-.03em;line-height:1.12}h2{font-size:23px;font-weight:700}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+.bt{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:16px;background:var(--red);color:#fff;font-weight:700;padding:0 18px;text-decoration:none}.bt.g{background:var(--up);color:var(--ink)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scr{flex:1;overflow-y:auto;padding:18px 18px 26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:42px;padding:0 15px;border-radius:99px;background:var(--up);font-weight:600;font-size:15px}.chips button[aria-pressed=true]{background:var(--green);color:#fff}
+label,.lb{display:block;font-weight:700;margin:20px 0 8px}input,select{width:100%;height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;font-size:16px}
+@media(max-height:620px){.inf p+p{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><div id="app"></div>
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px}.logo{display:flex;align-items:center;gap:8px;font:800 19px 'Unbounded Variable',sans-serif;letter-spacing:-.04em;margin-right:auto}.logo svg{width:30px;height:30px}
+.pill{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:99px;background:var(--up);font-weight:700;font-variant-numeric:tabular-nums}.pill svg,.ic svg{width:21px;height:21px}.ic{width:42px;height:42px;border-radius:50%;background:var(--up);display:grid;place-items:center}
+.deck{position:relative;flex:1;margin:4px 14px 0;touch-action:none}.card{position:absolute;inset:0;border-radius:26px;overflow:hidden;user-select:none;-webkit-user-select:none;background:#1a0a0e;will-change:transform}.card>svg{position:absolute;left:0;top:-13%;width:100%;height:100%;pointer-events:none}
+.card.n{transform:scale(.95) translateY(12px)}.inf{position:absolute;inset:auto 0 0;padding:90px 20px 20px;color:#fff;background:linear-gradient(0deg,#1a0a0ef0,#1a0a0ecc 48%,#1a0a0e00);pointer-events:none}.inf h2{font-size:28px;color:#fff}.inf p{margin-top:6px;font-size:16px}.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}.tg span{padding:4px 11px;border-radius:99px;background:#ffffff2e;font-size:14px;font-weight:600}.tg span:first-child{background:var(--sun);color:#2b1a05}
+.st{position:absolute;top:34px;padding:7px 16px;border-radius:12px;font:800 22px 'Unbounded Variable',sans-serif;color:#fff;opacity:0}.st.l{left:22px;background:var(--green);transform:rotate(-10deg)}.st.x{right:22px;background:#3d2a30;transform:rotate(10deg)}.st.s{left:50%;top:44%;background:var(--sun);color:#2b1a05;transform:translateX(-50%)}
+.mo{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#1a0a0e66;color:#fff;font-weight:800;font-size:20px;line-height:1}
+.act{display:flex;justify-content:center;align-items:center;gap:16px;padding:14px 0 12px}.act button{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--up);transition:transform .12s}.act button:active{transform:scale(.9)}.act svg{width:28px;height:28px}.act .sm{width:48px;height:48px}.act .sm svg{width:22px;height:22px}.act .lk{background:var(--red);color:#fff;width:70px;height:70px}.act .su{background:var(--sun);color:#2b1a05}.act button:disabled{opacity:.35}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}.tabs button{min-height:58px;font-size:13px;font-weight:600;color:var(--soft);display:grid;place-items:center;align-content:center;gap:2px;position:relative}.tabs svg{width:24px;height:24px}.tabs [aria-current=true]{color:var(--red)}.tabs b{position:absolute;top:6px;left:calc(50% + 8px);min-width:19px;height:19px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;line-height:19px;padding:0 5px}
+.lim{position:absolute;inset:0;border-radius:26px;background:var(--green);color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:14px}.lim .clk{font:800 46px 'Unbounded Variable',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em}.lim .bt{background:var(--sun);color:#2b1a05}
+.sh{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:20}.sh>div{width:100%;max-height:88%;overflow-y:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:22px 18px 24px}.sh .bt{margin-top:12px}
+.mt{position:absolute;inset:0;z-index:30;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}.mt h2{font-size:40px;color:#fff}.mt p{margin:12px 0 26px;font-size:18px}.duo{display:flex;margin-bottom:34px}.duo>*{width:138px;height:190px;border-radius:24px;overflow:hidden;border:5px solid #fff;background:var(--sun)}.duo>:first-child{transform:rotate(-7deg)}.duo>:last-child{transform:rotate(7deg);margin-left:-16px}.duo svg,.duo img{width:100%;height:100%;object-fit:cover;display:block}.duo i{display:grid;place-items:center;height:100%;font:800 54px 'Unbounded Variable';color:#2b1a05;font-style:normal}.mt .bt{background:#fff;color:var(--red);max-width:330px}.mt .bt+.bt{background:none;color:#fff;margin-top:6px}
+.li{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.li .av{width:60px;height:60px;border-radius:50%;overflow:hidden}.av svg,.av img{width:100%;height:100%;object-fit:cover;display:block}.li p{color:var(--soft);font-size:15px}.li .w{min-height:44px;padding:0 16px;border-radius:99px;background:var(--red);color:#fff;font-weight:700}
+.toast{position:absolute;left:18px;right:18px;bottom:92px;z-index:40;background:#231417;color:#fff;border-radius:14px;padding:13px 16px;text-align:center;font-weight:600;box-shadow:0 8px 24px #0005}
+.box{background:var(--up);border-radius:20px;padding:18px;margin-top:16px}.box p{color:var(--soft);margin:6px 0 0}.box .chips button{background:var(--bg)}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.er{color:var(--red);font-weight:600;margin-top:8px;min-height:22px}
+.ph{width:112px;height:148px;border-radius:20px;background:var(--up);border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:14px;font-weight:600;color:var(--soft);overflow:hidden;margin:0;cursor:pointer}.ph img{width:100%;height:100%;object-fit:cover}.ph input{position:absolute;opacity:0;width:1px;height:1px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:22px 0 6px}.chk input{width:26px;height:26px;flex:none;accent-color:var(--green)}
+</style>
+<script src="people.js"></script>
+<script>
+{
+const tg=window.Telegram?.WebApp,inTg=!!tg?.initData;
+try{tg?.ready();tg?.expand();tg?.disableVerticalSwipes?.()}catch(e){}
+const dark=()=>document.documentElement.classList.toggle('dk',inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme:dark)').matches);dark();
+try{tg?.onEvent?.('themeChanged',dark)}catch(e){}
+const buzz=k=>{try{k=='ok'?tg?.HapticFeedback?.notificationOccurred('success'):tg?.HapticFeedback?.impactOccurred(k||'light')}catch(e){}};
+const LIMIT=25,BONUS=10,KEY='kalyna1',app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=()=>new Date().toDateString();
+const I={x:'<path d="M6 6 18 18M18 6 6 18"/>',h:'<path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 8 2.2C20 15 12 20 12 20Z" fill="currentColor"/>',s:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8Z" fill="currentColor"/>',u:'<path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/>',f:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',c:'<rect x="5" y="4" width="11" height="16" rx="3"/><path d="M19 7v10"/>',m:'<path d="M4 6h16v11H10l-5 3v-3H4Z"/>',p:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4C15 12 12 18 12 24M20 4C24 12 28 16 28 22" fill="none" stroke="#1f7a4d" stroke-width="3"/><path d="M20 5C28 0 35 4 36 10C29 13 23 11 20 5Z" fill="#1f7a4d"/><circle cx="12" cy="28" r="9" fill="#d7263d"/><circle cx="28" cy="27" r="9" fill="#b3172d"/><circle cx="9" cy="25" r="2.400" fill="#fff" opacity=".8"/><circle cx="25" cy="24" r="2.400" fill="#fff" opacity=".8"/></svg>';
+const fresh=()=>({me:null,day:day(),used:0,bonus:0,pos:0,match:[],seen:0,hide:[],flt:{g:'a',c:'',lo:18,hi:45}});
+let S=fresh(),tab='feed',last=null,busy=false,tick,photo='';
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const left=()=>{if(S.day!==day()){S.day=day();S.used=0;save()}return Math.max(0,LIMIT+S.bonus-S.used)};
+const pool=()=>PEOPLE.filter(p=>!S.hide.includes(p.id)&&(S.flt.g=='a'||p.g==S.flt.g)&&(!S.flt.c||p.c==S.flt.c)&&p.a>=S.flt.lo&&p.a<=S.flt.hi);
+const at=i=>{const l=pool();return l.length?l[(S.pos+i)%l.length]:null};
+const toast=t=>{app.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;app.append(d);setTimeout(()=>d.remove(),3200)};
+const myPic=()=>photo?`<img src="${photo}" alt="">`:`<i>${esc((S.me?.n||'Я')[0].toUpperCase())}</i>`;
+const chips=(o,v,multi)=>o.map(([k,t])=>`<button type="button" data-v="${esc(k)}" aria-pressed="${multi?v.includes(k):v==k}">${esc(t)}</button>`).join('');
+const pick=(el,cb,multi)=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!multi)el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true');buzz();cb([...el.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.v))};
+const $=s=>app.querySelector(s);
+
+// ---------- анкета ----------
+function form(edit){
+ clearInterval(tick);
+ const name=S.me?.n||tg?.initDataUnsafe?.user?.first_name||'',d={g:'f',s:'a',goal:'love',i:['Кава'],...(S.me||{})};
+ app.innerHTML=`<div class="scr"><div class="logo">${LOGO}Калина</div><h1 style="font-size:29px;margin-top:22px">${edit?'Ваша анкета':'Знайомства для українців у Польщі'}</h1><p style="color:var(--soft);margin-top:10px">${edit?'Зміни збережуться одразу.':'Одна коротка анкета, і можна гортати. Пароль не потрібен, вас упізнає Telegram.'}</p>
+ <div style="display:grid;grid-template-columns:112px 1fr;gap:16px;margin-top:22px"><label class="ph" id="phl">${photo?`<img src="${photo}" alt="">`:'Додати фото'}<input type="file" id="ph" accept="image/*"></label><div><label for="nm" style="margin-top:0">Ім’я</label><input id="nm" maxlength="30" value="${esc(name)}" autocomplete="given-name"><label for="ag" style="margin-top:12px">Вік</label><input id="ag" inputmode="numeric" maxlength="2" value="${d.a||''}"></div></div>
+ <div class="lb">Я</div><div class="chips" id="g">${chips([['f','Жінка'],['m','Чоловік']],d.g)}</div>
+ <div class="lb">Показувати</div><div class="chips" id="s">${chips([['a','Усіх'],['f','Жінок'],['m','Чоловіків']],d.s)}</div>
+ <label for="ct">Місто</label><select id="ct">${CITIES.map(c=>`<option${c==d.c?' selected':''}>${c}</option>`).join('')}</select>
+ <div class="lb">Мета</div><div class="chips" id="gl">${chips(Object.entries(GOALS),d.goal)}</div>
+ <div class="lb">Інтереси</div><div class="chips" id="in">${chips(INTERESTS.map(x=>[x,x]),d.i,1)}</div>
+ <label class="chk"><input type="checkbox" id="ok"${edit?' checked':''}><span>Мені є 18 років, і я погоджуюся з правилами сервісу</span></label><p class="er" id="er" role="alert"></p><button class="bt" id="go">${edit?'Зберегти':'Почати знайомства'}</button><p style="font-size:14px;color:var(--soft);text-align:center;margin-top:14px">Це прототип: анкета залишається тільки на вашому пристрої.</p></div>`;
+ pick($('#g'),v=>d.g=v[0]);pick($('#s'),v=>d.s=v[0]);pick($('#gl'),v=>d.goal=v[0]);pick($('#in'),v=>d.i=v,1);
+ $('#ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,600/im.width);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);$('#phl img')?.remove();$('#phl').firstChild.nodeType==3&&$('#phl').firstChild.remove();const n=new Image();n.src=photo;n.alt='';$('#phl').prepend(n)};im.onerror=()=>{$('#er').textContent='Не вдалося відкрити це фото. Спробуйте інше.'};im.src=URL.createObjectURL(f)};
+ $('#go').onclick=()=>{const n=$('#nm').value.trim(),a=+$('#ag').value;
+  const er=n.length<2?'Напишіть ім’я, хоча б дві літери.':!Number.isInteger(a)||a<1?'Вкажіть вік.':a<18?'Сервіс тільки для людей від 18 років.':!$('#ok').checked?'Підтвердьте, що вам є 18 років.':'';
+  if(er){$('#er').textContent=er;buzz('rigid');return}
+  S.me={...d,n,a,c:$('#ct').value};if(!edit){S.flt.g=d.s}save();buzz('ok');tab=edit?'me':'feed';main()};
+}
+
+// ---------- головний екран ----------
+function main(){
+ clearInterval(tick);
+ app.innerHTML=`<div id="v" style="flex:1;min-height:0;display:flex;flex-direction:column"></div><nav class="tabs">${[['feed','c','Стрічка'],['match','m','Симпатії'],['me','p','Профіль']].map(([k,i,t])=>`<button data-t="${k}" aria-current="${tab==k}">${ic(i)}${t}${k=='match'&&S.match.length>S.seen?`<b>${S.match.length-S.seen}</b>`:''}</button>`).join('')}</nav>`;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;buzz();main()});
+ ({feed,match,me})[tab]();
+}
+function cardHtml(p,cls){return `<article class="card ${cls}">${portrait(p)}<div class="inf"><h2>${p.n}, ${p.a}</h2><p>${p.c}, ${String(p.k).replace('.',',')} км від вас</p><p>${p.b}</p><div class="tg"><span>${GOALS[p.goal]}</span>${p.i.map(x=>`<span>${x}</span>`).join('')}</div></div><b class="st l">Так</b><b class="st x">Далі</b><b class="st s">Супер</b>${cls=='n'?'':'<button class="mo" aria-label="Поскаржитися або заблокувати">⋯</button>'}</article>`}
+const clock=()=>{const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const s=Math.max(0,Math.floor((e-n)/1000));return[s/3600,s/60%60,s%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+function feed(){
+ clearInterval(tick);const n=left(),p=at(0),q=at(1);busy=false;
+ $('#v').innerHTML=`<div class="top"><div class="logo">${LOGO}Калина</div><button class="pill" id="inv" aria-label="Залишилося свайпів: ${n}. Запросити друга">${ic('c')}${n}</button><button class="ic" id="fl" aria-label="Фільтри">${ic('f')}</button></div>
+ <div class="deck">${!n?`<div class="lim"><h2>На сьогодні свайпи закінчилися</h2><p>Нові ${LIMIT} з’являться через</p><div class="clk" id="ck">${clock()}</div><p>Не хочете чекати? За кожного друга додамо ще ${BONUS}.</p><button class="bt" id="inv2">Запросити друга</button></div>`:!p?`<div class="lim" style="background:var(--up);color:var(--ink)"><h2>Тут поки нікого</h2><p>Спробуйте інше місто або ширший вік.</p><button class="bt" id="fl2">Змінити фільтри</button></div>`:(q&&q.id!=p.id?cardHtml(q,'n'):'')+cardHtml(p,'')}</div>
+ <div class="act"><button class="sm" id="un" aria-label="Повернути попередню" ${last&&n!==LIMIT+S.bonus?'':'disabled'}>${ic('u')}</button><button id="no" aria-label="Пропустити">${ic('x')}</button><button class="lk" id="ye" aria-label="Подобається">${ic('h')}</button><button class="su sm" id="su" aria-label="Суперлайк">${ic('s')}</button></div>`;
+ if(!n)tick=setInterval(()=>{const c=$('#ck');if(!c)return clearInterval(tick);if(left())feed();else c.textContent=clock()},1000);
+ $('#inv').onclick=invite;$('#inv2')&&($('#inv2').onclick=invite);$('#fl').onclick=filters;$('#fl2')&&($('#fl2').onclick=filters);
+ const on=n&&p;for(const[k,d]of[['no','x'],['ye','l'],['su','s']]){$('#'+k).disabled=!on;$('#'+k).onclick=()=>go(d)}
+ $('#un').onclick=()=>{if(!last)return;S.pos=last.pos;S.used=Math.max(0,S.used-1);if(last.m){S.match=S.match.filter(x=>x!=last.m);S.seen=Math.min(S.seen,S.match.length)}last=null;save();buzz();main()};
+ if(on){drag($('.card:not(.n)'));$('.mo').onclick=()=>report(p)}
+}
+function drag(el){
+ let x0,y0,x=0,y=0,on=false;const[l,r,s]=['.l','.x','.s'].map(k=>el.querySelector('.st'+k));
+ el.onpointerdown=e=>{if(busy||e.target.closest('button'))return;on=true;x0=e.clientX;y0=e.clientY;el.style.transition='none';try{el.setPointerCapture(e.pointerId)}catch(_){}};
+ el.onpointermove=e=>{if(!on)return;x=e.clientX-x0;y=e.clientY-y0;el.style.transform=`translate(${x}px,${y}px) rotate(${x/18}deg)`;const up=-y>Math.abs(x);l.style.opacity=up?0:x/90;r.style.opacity=up?0:-x/90;s.style.opacity=up?-y/110:0};
+ el.onpointerup=el.onpointercancel=e=>{if(!on)return;on=false;const w=el.offsetWidth*.27,c=e.type=='pointercancel';if(!c&&-y>130&&-y>Math.abs(x))go('s');else if(!c&&x>w)go('l');else if(!c&&x<-w)go('x');else{el.style.transition='transform .25s';el.style.transform='';[l,r,s].forEach(k=>k.style.opacity=0)}x=y=0};
+}
+function go(d){
+ if(busy||!left())return;const p=at(0),el=$('.card:not(.n)');if(!p||!el)return;busy=true;buzz(d=='x'?'light':'medium');
+ el.querySelector('.st.'+(d=='l'?'l':d=='x'?'x':'s')).style.opacity=1;el.style.transition='transform .3s ease-in';
+ el.style.transform=d=='s'?'translateY(-130%)':`translateX(${d=='l'?'':'-'}140%) rotate(${d=='l'?20:-20}deg)`;
+ const m=d!='x'&&p.y&&!S.match.includes(p.id);last={pos:S.pos,m:m?p.id:0};S.used++;S.pos++;if(m)S.match.push(p.id);save();
+ setTimeout(()=>{main();if(m)matched(p)},290);
+}
+function matched(p){
+ buzz('ok');const d=document.createElement('div');d.className='mt';d.innerHTML=`<div class="duo"><div>${myPic()}</div><div>${portrait({...p,id:'m'+p.id})}</div></div><h2>Взаємно!</h2><p>Ви сподобалися одне одному. ${p.n}, ${p.c}.</p><button class="bt" id="w">Написати в Telegram</button><button class="bt" id="k">Гортати далі</button>`;
+ app.append(d);d.querySelector('#k').onclick=()=>d.remove();d.querySelector('#w').onclick=()=>{d.remove();write(p)};
+}
+const write=p=>p.id%2?toast(`У готовому застосунку тут відкриється чат у Telegram`):toast(`Username приховано, тому бот передасть повідомлення`);
+
+// ---------- симпатії ----------
+function match(){
+ S.seen=S.match.length;save();app.querySelector('.tabs b')?.remove();const l=S.match.map(i=>PEOPLE.find(p=>p.id==i)).reverse();
+ $('#v').innerHTML=`<div class="scr"><h2>Симпатії</h2>${l.length?`<div style="margin-top:12px">${l.map(p=>`<div class="li"><div class="av">${portrait({...p,id:'l'+p.id})}</div><div><h3>${p.n}, ${p.a}</h3><p>${p.c}. ${GOALS[p.goal]}</p></div><button class="w" data-w="${p.id}">Написати</button></div>`).join('')}</div>`:'<div class="box"><h3>Поки порожньо</h3><p>Коли симпатія буде взаємною, людина з’явиться тут, а бот надішле вам повідомлення.</p></div>'}</div>`;
+ app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>write(PEOPLE.find(p=>p.id==b.dataset.w)));
+}
+
+// ---------- профіль ----------
+function me(){
+ const m=S.me;$('#v').innerHTML=`<div class="scr"><div style="display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center"><div class="av duo" style="margin:0"><div style="width:96px;height:124px;transform:none;border:0;margin:0">${myPic()}</div></div><div><h2>${esc(m.n)}, ${m.a}</h2><p style="color:var(--soft);margin-top:6px">${m.c}. ${GOALS[m.goal]}</p></div></div><button class="bt g" id="ed" style="margin-top:18px">Редагувати анкету</button>
+ <div class="box"><h3>Свайпи на сьогодні: ${left()}</h3><p>${LIMIT} щодня${S.bonus?` і ще ${S.bonus} за друзів`:''}. Оновлення через ${clock().slice(0,5)}.</p><button class="bt" id="iv" style="margin-top:14px">Запросити друга, +${BONUS}</button></div>
+ <div class="box"><h3>Для перегляду прототипу</h3><p>Швидкий доступ до екранів, яких інакше довго чекати.</p><div class="chips" style="margin-top:12px"><button id="d1">Взаємна симпатія</button><button id="d2">Ліміт вичерпано</button><button id="d3">Почати спочатку</button></div></div><p style="font-size:14px;color:var(--soft);margin-top:18px;text-align:center">Усі люди вигадані й намальовані.</p></div>`;
+ $('#ed').onclick=()=>form(1);$('#iv').onclick=invite;$('#d1').onclick=()=>matched(PEOPLE[0]);$('#d2').onclick=()=>{S.used=LIMIT+S.bonus;last=null;save();tab='feed';main()};$('#d3').onclick=()=>{S=fresh();photo='';last=null;save();form()};
+}
+
+// ---------- шторки ----------
+function sheet(html){const d=document.createElement('div');d.className='sh';d.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;d.onclick=e=>{if(e.target==d)d.remove()};app.append(d);return d}
+function invite(){
+ const d=sheet(`<h2>Запросіть друга</h2><p style="margin-top:10px;color:var(--soft)">Друг відкриває ваше посилання й заповнює анкету, а ви одразу отримуєте ще ${BONUS} свайпів.</p><div class="box" style="font-weight:700;overflow-wrap:anywhere">t.me/ваш_бот?start=ref_1024</div><button class="bt" id="a">Показати, як друг приєднався</button><button class="bt g" id="b">Закрити</button>`);
+ d.querySelector('#a').onclick=()=>{S.bonus+=BONUS;save();buzz('ok');d.remove();main();toast(`Друг приєднався: +${BONUS} свайпів`)};d.querySelector('#b').onclick=()=>d.remove();
+}
+function filters(){
+ const f={...S.flt},ages=[18,22,25,30,35,40,45],op=v=>ages.map(a=>`<option${a==v?' selected':''}>${a}</option>`).join('');
+ const d=sheet(`<h2>Кого показувати</h2><div class="chips" id="q" style="margin-top:16px">${chips([['a','Усіх'],['f','Жінок'],['m','Чоловіків']],f.g)}</div><label for="fc">Місто</label><select id="fc"><option value="">Уся Польща</option>${CITIES.map(c=>`<option${c==f.c?' selected':''}>${c}</option>`).join('')}</select><div class="two"><div><label for="lo">Вік від</label><select id="lo">${op(f.lo)}</select></div><div><label for="hi">до</label><select id="hi">${op(f.hi)}</select></div></div><button class="bt" id="a" style="margin-top:22px">Показати</button>`);
+ pick(d.querySelector('#q'),v=>f.g=v[0]);d.querySelector('#a').onclick=()=>{let a=+d.querySelector('#lo').value,b=+d.querySelector('#hi').value;if(a>b)[a,b]=[b,a];S.flt={g:f.g,c:d.querySelector('#fc').value,lo:a,hi:b};S.pos=0;last=null;save();d.remove();main()};
+}
+function report(p){
+ const d=sheet(`<h2>${p.n}, ${p.a}</h2><p style="margin-top:8px;color:var(--soft)">Модератор перегляне скаргу. ${p.n} не дізнається, хто її надіслав.</p>${['Фейкова анкета','Образливе фото або текст','Здається, людині немає 18','Просто заблокувати'].map(x=>`<button class="bt g">${x}</button>`).join('')}`);
+ d.querySelectorAll('.bt').forEach(b=>b.onclick=()=>{S.hide.push(p.id);last=null;save();d.remove();main();toast('Дякуємо. Цю анкету ви більше не побачите')});
+}
+addEventListener('keydown',e=>{if(tab!='feed'||!S.me||$('.sh,.mt')||/INPUT|SELECT/.test(e.target.tagName))return;const k={ArrowRight:'l',ArrowLeft:'x',ArrowUp:'s'}[e.key];if(k)go(k)});
+S.me?main():form();
+}
+</script>
+</body></html>

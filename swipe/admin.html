@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калина, адмінка</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="Admin panel prototype for a dating mini app. A moderator approves or rejects sample profiles, sets the daily swipe limit and invite bonus, and looks at users by city. Sample data, berry red and green.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--red:#d7263d;--green:#1f7a4d;--ink:#231417;--soft:#6f5a62;--line:#e8dce0;--up:#f8f1f3}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:var(--ink);font:16px/1.45 'Onest Variable',system-ui,sans-serif}h1,h2,h3,p{margin:0}h1,h2{font-family:'Unbounded Variable',sans-serif;letter-spacing:-.03em;line-height:1.15}h1{font-size:22px}h2{font-size:22px}button,input{font:inherit}
+header{background:var(--red);color:#fff;padding:18px max(20px,calc((100vw - 1180px)/2));display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}header p{opacity:.95}main{max-width:1220px;margin:auto;padding:28px 20px 48px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:36px}
+.nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;border-bottom:1px solid var(--line);padding-bottom:24px}.nums b{display:block;font:800 34px 'Unbounded Variable';letter-spacing:-.04em}.nums span{color:var(--soft)}
+.q{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.q svg{width:76px;height:96px;border-radius:14px;display:block}.q p{color:var(--soft);font-size:15px}.q mark{background:#ffe7b3;color:#4a2f00;border-radius:6px;padding:1px 7px;font-weight:600;font-size:14px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;background:var(--green);color:#fff}button.r{background:var(--up);color:var(--red)}.a{display:flex;gap:8px}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 48px;gap:12px;align-items:center;margin-top:10px}.bar i{display:block;height:20px;border-radius:6px;background:var(--green)}.bar:first-of-type i{background:var(--red)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+label{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:12px;align-items:center;margin-top:12px}input{height:46px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;width:100%;font-weight:700}section+section{margin-top:36px}#m{color:var(--green);font-weight:600;min-height:24px;margin-top:10px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.q{grid-template-columns:64px minmax(0,1fr)}.q svg{width:64px;height:82px}.a{grid-column:1/-1}.a button{flex:1}}
+</style></head><body>
+<header><h1>Калина, адмінка</h1><p>Прототип: усі люди й числа вигадані</p></header>
+<main><div class="nums" id="n"></div><div><h2>Анкети на перевірці</h2><div id="q" style="margin-top:8px"></div></div><div><section><h2>Користувачі за містами</h2><div id="c" style="margin-top:16px"></div></section><section><h2>Ліміти</h2><label for="l1">Свайпів на добу<input id="l1" type="number" min="1" max="500" value="25"></label><label for="l2">Бонус за друга<input id="l2" type="number" min="0" max="100" value="10"></label><button id="s" style="margin-top:14px">Зберегти</button><p id="m" role="status"></p></section></div></main>
+<script src="people.js"></script><script>
+{
+const $=i=>document.getElementById(i),C=[412,268,231,174,149,121,96,84,77],W={2:'Скарга: фейкова анкета',5:'Нова анкета',8:'Нове фото',9:'Нова анкета',11:'Скарга: образливий текст'};let q=[2,5,8,9,11],done=38;
+const draw=()=>{$('n').innerHTML=[[C.reduce((a,b)=>a+b),'користувачів'],[326,'активних сьогодні'],[94,'взаємних симпатій за добу'],[q.length,'чекають перевірки']].map(x=>`<div><b>${x[0].toLocaleString('uk')}</b><span>${x[1]}</span></div>`).join('');
+$('q').innerHTML=q.map(i=>{const p=PEOPLE.find(x=>x.id==i);return`<div class="q">${portrait(p)}<div><h3>${p.n}, ${p.a}, ${p.c}</h3><p>${p.b}</p><mark>${W[i]}</mark></div><div class="a"><button data-i="${i}">Схвалити</button><button class="r" data-i="${i}">Відхилити</button></div></div>`}).join('')||`<p style="padding:24px 0;color:var(--soft)">Усе перевірено. Сьогодні: ${done}.</p>`;
+$('q').querySelectorAll('button').forEach(b=>b.onclick=()=>{q=q.filter(x=>x!=b.dataset.i);done++;draw()})};
+$('c').innerHTML=CITIES.map((c,i)=>`<div class="bar"><span>${c}</span><i style="width:${C[i]/C[0]*100}%"></i><b>${C[i]}</b></div>`).join('');
+$('s').onclick=()=>{const a=+$('l1').value,b=+$('l2').value;$('m').textContent=Number.isInteger(a)&&a>0&&a<=500&&Number.isInteger(b)&&b>=0&&b<=100?`Збережено: ${a} на добу, +${b} за друга`:'Перевірте числа: ліміт 1–500, бонус 0–100'};draw();
+}
+</script></body></html>
