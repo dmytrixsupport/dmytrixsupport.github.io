@@ -103,10 +103,13 @@ function set(l){L=T[l]?l:'pl';const t=T[L];document.documentElement.lang=L;
  ls.forEach(x=>$('l-'+x).setAttribute('aria-pressed',x==L));
  $('srv').innerHTML=t.S.map(s=>`<article><h3>${s[0]}</h3><p>${s[1]}</p><ul>${s[2].map(y=>`<li>${y}</li>`).join('')}</ul></article>`).join('');
  $('st').innerHTML=t.P.map(p=>`<li><h3>${p[0]}</h3><p>${p[1]}</p></li>`).join('');start()}
+const hit=n=>{try{window.goatcounter?.count?.({path:n,title:n,event:true})}catch(e){}};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.href.includes('t.me/'))hit('site-telegram-click');else if(a.href.startsWith('mailto:'))hit('site-mail-click')});
 ls.forEach(x=>$('l-'+x).onclick=()=>{set(x);try{localStorage.setItem('lang',x)}catch(e){}});
 let s0;try{s0=localStorage.getItem('lang')}catch(e){}
 const q=new URLSearchParams(location.search).get('lang'),n=(navigator.language||'').slice(0,2);
 set(T[q]?q:T[s0]?s0:T[n]?n:'en');
 }
 </script>
+<script data-goatcounter="https://dmytrix.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

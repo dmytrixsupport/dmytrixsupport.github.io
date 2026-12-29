@@ -44,6 +44,7 @@ label,.lb{display:block;font-weight:700;margin:20px 0 8px}input,select{width:100
 .ph{width:112px;height:148px;border-radius:20px;background:var(--up);border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:14px;font-weight:600;color:var(--soft);overflow:hidden;margin:0;cursor:pointer}.ph img{width:100%;height:100%;object-fit:cover}.ph input{position:absolute;opacity:0;width:1px;height:1px}
 .chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:22px 0 6px}.chk input{width:26px;height:26px;flex:none;accent-color:var(--green)}
 </style>
+<script>window.goatcounter={path:()=>window.Telegram?.WebApp?.initData?"/swipe/ (Telegram)":"/swipe/ (browser)"}</script>
 <script src="people.js"></script>
 <script>
 {
@@ -52,6 +53,7 @@ try{tg?.ready();tg?.expand();tg?.disableVerticalSwipes?.()}catch(e){}
 const dark=()=>document.documentElement.classList.toggle('dk',inTg?tg.colorScheme==='dark':matchMedia('(prefers-color-scheme:dark)').matches);dark();
 try{tg?.onEvent?.('themeChanged',dark)}catch(e){}
 const buzz=k=>{try{k=='ok'?tg?.HapticFeedback?.notificationOccurred('success'):tg?.HapticFeedback?.impactOccurred(k||'light')}catch(e){}};
+const sent={},hit=n=>{if(sent[n])return;sent[n]=1;try{window.goatcounter?.count?.({path:n,title:n,event:true})}catch(e){}};
 const LIMIT=25,BONUS=10,KEY='kalyna1',app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day=()=>new Date().toDateString();
@@ -88,7 +90,7 @@ function form(edit){
  $('#go').onclick=()=>{const n=$('#nm').value.trim(),a=+$('#ag').value;
   const er=n.length<2?'Напишіть ім’я, хоча б дві літери.':!Number.isInteger(a)||a<1?'Вкажіть вік.':a<18?'Сервіс тільки для людей від 18 років.':!$('#ok').checked?'Підтвердьте, що вам є 18 років.':'';
   if(er){$('#er').textContent=er;buzz('rigid');return}
-  S.me={...d,n,a,c:$('#ct').value};if(!edit){S.flt.g=d.s}save();buzz('ok');tab=edit?'me':'feed';main()};
+  S.me={...d,n,a,c:$('#ct').value};if(!edit){S.flt.g=d.s;hit('swipe-1-form-done')}save();buzz('ok');tab=edit?'me':'feed';main()};
 }
 
 // ---------- головний екран ----------
@@ -118,14 +120,14 @@ function drag(el){
  el.onpointerup=el.onpointercancel=e=>{if(!on)return;on=false;const w=el.offsetWidth*.27,c=e.type=='pointercancel';if(!c&&-y>130&&-y>Math.abs(x))go('s');else if(!c&&x>w)go('l');else if(!c&&x<-w)go('x');else{el.style.transition='transform .25s';el.style.transform='';[l,r,s].forEach(k=>k.style.opacity=0)}x=y=0};
 }
 function go(d){
- if(busy||!left())return;const p=at(0),el=$('.card:not(.n)');if(!p||!el)return;busy=true;buzz(d=='x'?'light':'medium');
+ if(busy||!left())return;const p=at(0),el=$('.card:not(.n)');if(!p||!el)return;busy=true;hit('swipe-2-first-swipe');if(S.used>=9)hit('swipe-3-ten-swipes');buzz(d=='x'?'light':'medium');
  el.querySelector('.st.'+(d=='l'?'l':d=='x'?'x':'s')).style.opacity=1;el.style.transition='transform .3s ease-in';
  el.style.transform=d=='s'?'translateY(-130%)':`translateX(${d=='l'?'':'-'}140%) rotate(${d=='l'?20:-20}deg)`;
  const m=d!='x'&&p.y&&!S.match.includes(p.id);last={pos:S.pos,m:m?p.id:0};S.used++;S.pos++;if(m)S.match.push(p.id);save();
  setTimeout(()=>{main();if(m)matched(p)},290);
 }
 function matched(p){
- buzz('ok');const d=document.createElement('div');d.className='mt';d.innerHTML=`<div class="duo"><div>${myPic()}</div><div>${portrait({...p,id:'m'+p.id})}</div></div><h2>Взаємно!</h2><p>Ви сподобалися одне одному. ${p.n}, ${p.c}.</p><button class="bt" id="w">Написати в Telegram</button><button class="bt" id="k">Гортати далі</button>`;
+ hit('swipe-4-match');buzz('ok');const d=document.createElement('div');d.className='mt';d.innerHTML=`<div class="duo"><div>${myPic()}</div><div>${portrait({...p,id:'m'+p.id})}</div></div><h2>Взаємно!</h2><p>Ви сподобалися одне одному. ${p.n}, ${p.c}.</p><button class="bt" id="w">Написати в Telegram</button><button class="bt" id="k">Гортати далі</button>`;
  app.append(d);d.querySelector('#k').onclick=()=>d.remove();d.querySelector('#w').onclick=()=>{d.remove();write(p)};
 }
 const write=p=>p.id%2?toast(`У готовому застосунку тут відкриється чат у Telegram`):toast(`Username приховано, тому бот передасть повідомлення`);
@@ -164,4 +166,5 @@ addEventListener('keydown',e=>{if(tab!='feed'||!S.me||$('.sh,.mt')||/INPUT|SELEC
 S.me?main():form();
 }
 </script>
+<script data-goatcounter="https://dmytrix.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>

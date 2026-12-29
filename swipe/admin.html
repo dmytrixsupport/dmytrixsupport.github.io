@@ -24,4 +24,5 @@ $('q').querySelectorAll('button').forEach(b=>b.onclick=()=>{q=q.filter(x=>x!=b.d
 $('c').innerHTML=CITIES.map((c,i)=>`<div class="bar"><span>${c}</span><i style="width:${C[i]/C[0]*100}%"></i><b>${C[i]}</b></div>`).join('');
 $('s').onclick=()=>{const a=+$('l1').value,b=+$('l2').value;$('m').textContent=Number.isInteger(a)&&a>0&&a<=500&&Number.isInteger(b)&&b>=0&&b<=100?`Збережено: ${a} на добу, +${b} за друга`:'Перевірте числа: ліміт 1–500, бонус 0–100'};draw();
 }
-</script></body></html>
+</script>
+<script data-goatcounter="https://dmytrix.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
